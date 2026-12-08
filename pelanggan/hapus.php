@@ -1,52 +1,23 @@
 <?php
-/**
- * Hapus Pelanggan PackCRM (wajib POST + CSRF)
- * Anggota 3: CRUD pelanggan dan produk
- */
+session_start();
+require_once __DIR__ . "database.php";
 
-require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../config/app.php';
+$id = (int)($_GET["id"] ?? 0);
 
-require_login();
+if ($id > 0) {
+    $stmt = mysqli_prepare($conn, "DELETE FROM pelanggan WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, "i", $id);
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    set_flash('warning', 'Metode penghapusan tidak diizinkan. Gunakan tombol Hapus.');
-    header('Location: index.php');
-    exit;
+    try {
+        if (mysqli_stmt_execute($stmt)) {
+            $_SESSION["flash"] = "Data pelanggan berhasil dihapus.";
+        } else {
+            $_SESSION["flash"] = "Gagal menghapus data pelanggan.";
+        }
+    } catch (mysqli_sql_exception $e) {
+        $_SESSION["flash"] = "Pelanggan tidak bisa dihapus karena masih memiliki data terkait (lead, penawaran, atau pesanan).";
+    }
 }
 
-verify_csrf();
-
-$id = (int) ($_POST['id'] ?? 0);
-if ($id <= 0) {
-    set_flash('danger', 'ID pelanggan tidak valid.');
-    header('Location: index.php');
-    exit;
-}
-
-$stmt = $pdo->prepare('SELECT id, sales_id FROM pelanggan WHERE id = ? LIMIT 1');
-$stmt->execute([$id]);
-$pelanggan = $stmt->fetch();
-
-if (!$pelanggan) {
-    set_flash('danger', 'Data pelanggan tidak ditemukan.');
-    header('Location: index.php');
-    exit;
-}
-
-if (!is_admin() && (int) $pelanggan['sales_id'] !== (int) current_user()['id']) {
-    set_flash('danger', 'Anda tidak memiliki hak akses untuk menghapus pelanggan ini.');
-    header('Location: index.php');
-    exit;
-}
-
-try {
-    $del = $pdo->prepare('DELETE FROM pelanggan WHERE id = ?');
-    $del->execute([$id]);
-    set_flash('success', 'Data pelanggan berhasil dihapus.');
-} catch (PDOException $e) {
-    set_flash('danger', 'Pelanggan tidak dapat dihapus karena sudah memiliki riwayat penawaran atau pesanan.');
-}
-
-header('Location: index.php');
+header("Location: index.php");
 exit;
