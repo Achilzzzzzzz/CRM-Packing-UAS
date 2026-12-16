@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # PackCRM — Mini CRM Perusahaan Pengemasan
 
 Aplikasi web **Mini CRM (Customer Relationship Management)** berbasis **PHP Native** dan **MySQL** untuk perusahaan pengemasan (standing pouch, paper bag, paper cup, food box, kardus, vacuum bag, dan custom box). Proyek ini dirancang modular untuk dikerjakan secara berkelompok oleh **5 mahasiswa Informatika** menggunakan GitHub.
@@ -123,6 +122,3 @@ Jika MySQL Anda memakai password atau port berbeda:
    git push origin <nama-branch>
    ```
 3. Buat **Pull Request** ke branch `main` di GitHub untuk direview bersama sebelum merge.
-=======
-# CRM-Packing-UAS
->>>>>>> 398e48db40ade7bcdab3c08211024f302519f3df
