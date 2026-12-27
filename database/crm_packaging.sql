@@ -100,14 +100,14 @@ CREATE TABLE `lead` (
   CONSTRAINT `fk_lead_sales` FOREIGN KEY (`sales_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. Tabel komunikasi (catatan komunikasi & jadwal follow-up)
+-- 5. Tabel komunikasi (catatan follow up & jadwal tindak lanjut pelanggan)
 CREATE TABLE `komunikasi` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `pelanggan_id` INT UNSIGNED NOT NULL,
   `lead_id` INT UNSIGNED DEFAULT NULL,
   `sales_id` INT UNSIGNED NOT NULL,
   `tanggal_komunikasi` DATETIME NOT NULL,
-  `jenis_komunikasi` ENUM('WhatsApp', 'Telepon', 'Email', 'Pertemuan Langsung') NOT NULL,
+  `jenis_komunikasi` ENUM('WhatsApp', 'Telepon', 'Email', 'Pertemuan Langsung', 'Pembuatan Sample', 'Pengiriman Sample', 'Kunjungan Lokasi') NOT NULL,
   `catatan` TEXT NOT NULL,
   `hasil` VARCHAR(180) NOT NULL,
   `jadwal_followup` DATETIME DEFAULT NULL,
@@ -247,10 +247,11 @@ INSERT INTO `lead` (`id`, `pelanggan_id`, `produk_id`, `sales_id`, `judul_lead`,
 INSERT INTO `komunikasi` (`id`, `pelanggan_id`, `lead_id`, `sales_id`, `tanggal_komunikasi`, `jenis_komunikasi`, `catatan`, `hasil`, `jadwal_followup`, `status_followup`) VALUES
 (1, 1, 1, 2, '2026-08-05 10:15:00', 'Pertemuan Langsung', 'Presentasi sampel bahan aluminium foil matte dan negosiasi harga 5.000 pcs.', 'Pelanggan sepakat lanjut penawaran resmi', '2026-08-08 09:30:00', 'Selesai'),
 (2, 5, 6, 2, '2026-12-06 14:20:00', 'WhatsApp', 'Mengirimkan katalog standing pouch kraft beserta simulasi harga 2.000 pcs.', 'Menunggu persetujuan desain dari pemilik', '2026-12-10 10:00:00', 'Terjadwal'),
-(3, 7, 7, 2, '2026-12-07 11:00:00', 'Telepon', 'Menjelaskan ketebalan nylon 90 micron dan pengiriman 5 lembar sampel gratis.', 'Sampel dikirim via kurir besok', '2026-12-11 13:30:00', 'Terjadwal'),
-(4, 8, 8, 3, '2026-12-08 09:45:00', 'Email', 'Mengirim company profile PackCRM dan daftar MOQ paper cup custom.', 'Email diterima, akan dijadwalkan meeting', '2026-12-12 11:00:00', 'Terjadwal'),
-(5, 6, 5, 3, '2026-11-28 15:30:00', 'Pertemuan Langsung', 'Pengecekan mockup box magnet dan warna foil emas bersama tim marketing.', 'Mockup disetujui untuk penawaran', '2026-12-01 10:00:00', 'Selesai'),
-(6, 4, 4, 3, '2026-12-04 16:10:00', 'WhatsApp', 'Konfirmasi ulang jadwal pengiriman food box tahap pertama.', 'Pelanggan meminta percepatan QC', '2026-12-09 14:00:00', 'Terjadwal');
+(3, 7, 7, 2, '2026-12-07 11:00:00', 'Pembuatan Sample', 'Membuat 5 pcs produk contoh (sample) Vacuum Bag Nylon 90 micron ukuran 500g dan 1kg untuk uji ketahanan beku.', 'Sample selesai diproduksi dan siap dikirim', '2026-12-08 09:00:00', 'Selesai'),
+(4, 7, 7, 2, '2026-12-08 13:30:00', 'Pengiriman Sample', 'Mengirimkan paket produk contoh (sample) Vacuum Bag ke alamat calon pelanggan di Jl. Veteran No. 10, Bogor.', 'Paket sample diterima calon pelanggan', '2026-12-11 13:30:00', 'Terjadwal'),
+(5, 8, 8, 3, '2026-12-08 09:45:00', 'Email', 'Mengirim company profile PackCRM dan daftar MOQ paper cup custom.', 'Email diterima, akan dijadwalkan meeting', '2026-12-12 11:00:00', 'Terjadwal'),
+(6, 6, 5, 3, '2026-11-28 15:30:00', 'Pertemuan Langsung', 'Pengecekan mockup box magnet dan warna foil emas bersama tim marketing.', 'Mockup disetujui untuk penawaran', '2026-12-01 10:00:00', 'Selesai'),
+(7, 4, 4, 3, '2026-12-04 16:10:00', 'WhatsApp', 'Konfirmasi ulang jadwal pengiriman food box tahap pertama.', 'Pelanggan meminta percepatan QC', '2026-12-09 14:00:00', 'Terjadwal');
 
 INSERT INTO `penawaran` (`id`, `nomor_penawaran`, `pelanggan_id`, `lead_id`, `sales_id`, `tanggal_penawaran`, `total_harga`, `catatan`, `status`) VALUES
 (1, 'QUO-202607-001', 1, 1, 2, '2026-07-15', 11500000.00, 'Harga sudah termasuk cetak 4 warna dan plat silinder.', 'Disetujui'),

@@ -9,7 +9,7 @@ $menuItems = [
     ['key' => 'pelanggan',  'label' => 'Pelanggan',  'icon' => 'bi-people-fill',      'href' => '../pelanggan/index.php'],
     ['key' => 'produk',     'label' => 'Produk',     'icon' => 'bi-box-seam-fill',    'href' => '../produk/index.php'],
     ['key' => 'lead',       'label' => 'Lead',       'icon' => 'bi-funnel-fill',      'href' => '../lead/index.php'],
-    ['key' => 'komunikasi', 'label' => 'Komunikasi', 'icon' => 'bi-chat-dots-fill',   'href' => '../komunikasi/index.php'],
+    ['key' => 'komunikasi', 'label' => 'Follow Up',  'icon' => 'bi-clipboard2-check-fill', 'href' => '../komunikasi/index.php'],
     ['key' => 'penawaran',  'label' => 'Penawaran',  'icon' => 'bi-file-earmark-text-fill', 'href' => '../penawaran/index.php'],
     ['key' => 'pesanan',    'label' => 'Pesanan',    'icon' => 'bi-cart-check-fill',  'href' => '../pesanan/index.php'],
     ['key' => 'produksi',   'label' => 'Produksi',   'icon' => 'bi-gear-wide-connected', 'href' => '../produksi/index.php'],

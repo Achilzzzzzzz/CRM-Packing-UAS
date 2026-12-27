@@ -232,21 +232,21 @@ include __DIR__ . '/../includes/header.php';
     <div class="crm-card h-100">
       <div class="crm-card-header">
         <h2 class="crm-card-title"><i class="bi bi-clock-history text-primary me-2"></i>Aktivitas Terbaru</h2>
-        <a href="../komunikasi/index.php" class="btn btn-sm btn-light border rounded-3">Semua Aktivitas</a>
+        <a href="../komunikasi/index.php" class="btn btn-sm btn-light border rounded-3">Semua Follow Up</a>
       </div>
       <div class="table-responsive">
         <table class="table table-crm">
           <thead>
             <tr>
               <th>Perusahaan</th>
-              <th>Kanal</th>
+              <th>Jenis Follow Up</th>
               <th>Ringkasan Hasil</th>
               <th>Waktu</th>
             </tr>
           </thead>
           <tbody>
             <?php if (empty($aktivitasTerbaru)): ?>
-              <tr><td colspan="4" class="text-center text-muted py-4">Belum ada aktivitas komunikasi.</td></tr>
+              <tr><td colspan="4" class="text-center text-muted py-4">Belum ada aktivitas follow up.</td></tr>
             <?php else: ?>
               <?php foreach ($aktivitasTerbaru as $akt): ?>
                 <tr>
@@ -278,7 +278,7 @@ include __DIR__ . '/../includes/header.php';
             <tr>
               <th>Pelanggan</th>
               <th>Jadwal</th>
-              <th>Kanal</th>
+              <th>Jenis Follow Up</th>
               <th>Sales</th>
             </tr>
           </thead>

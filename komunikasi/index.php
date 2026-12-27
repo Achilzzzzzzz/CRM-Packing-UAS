@@ -1,7 +1,9 @@
 <?php
 /**
- * Modul Komunikasi & Follow-Up Pelanggan PackCRM
- * Anggota 4: Lead, sales pipeline, komunikasi, dan follow-up
+ * Modul Follow Up & Tindak Lanjut Pelanggan PackCRM
+ * Anggota 4: Lead, sales pipeline, dan follow up pelanggan
+ * Mencakup tindak lanjut komunikasi (WhatsApp, Telepon, Email, Pertemuan Langsung)
+ * maupun non-komunikasi (Pembuatan Sample, Pengiriman Sample, Kunjungan Lokasi).
  */
 
 require_once __DIR__ . '/../config/database.php';
@@ -11,9 +13,23 @@ require_login();
 
 $user = current_user();
 $isAdmin = is_admin();
-$jenisList = ['WhatsApp', 'Telepon', 'Email', 'Pertemuan Langsung'];
 
-// Proses POST: Tambah komunikasi, Tandai Follow-up Selesai, Hapus
+$jenisKomunikasiGroup = ['WhatsApp', 'Telepon', 'Email', 'Pertemuan Langsung'];
+$jenisTindakLanjutGroup = ['Pembuatan Sample', 'Pengiriman Sample', 'Kunjungan Lokasi'];
+$jenisList = array_merge($jenisKomunikasiGroup, $jenisTindakLanjutGroup);
+
+function followup_badge_class(string $jenis): string
+{
+    if (in_array($jenis, ['Pembuatan Sample', 'Pengiriman Sample'], true)) {
+        return 'badge-soft-purple';
+    }
+    if ($jenis === 'Kunjungan Lokasi') {
+        return 'badge-soft-primary';
+    }
+    return 'badge-soft-info';
+}
+
+// Proses POST: Tambah follow up, Tandai Follow-up Selesai, Hapus
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $action = $_POST['action'] ?? '';
@@ -29,12 +45,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $salesId           = $isAdmin ? (int) ($_POST['sales_id'] ?? $user['id']) : (int) $user['id'];
 
         if ($pelangganId <= 0 || $tanggalKomunikasi === '' || $catatan === '' || $hasil === '') {
-            set_flash('danger', 'Pelanggan, tanggal, catatan, dan hasil komunikasi wajib diisi.');
+            set_flash('danger', 'Pelanggan, tanggal, detail aktivitas, dan hasil follow up wajib diisi.');
             header('Location: index.php');
             exit;
         }
         if (!in_array($jenisKomunikasi, $jenisList, true)) {
-            set_flash('danger', 'Jenis komunikasi tidak valid.');
+            set_flash('danger', 'Jenis follow up tidak valid.');
             header('Location: index.php');
             exit;
         }
@@ -43,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $chkPlg = $pdo->prepare('SELECT id FROM pelanggan WHERE id = ? AND sales_id = ?');
             $chkPlg->execute([$pelangganId, $user['id']]);
             if (!$chkPlg->fetch()) {
-                set_flash('danger', 'Anda hanya dapat mencatat komunikasi untuk pelanggan yang ditugaskan kepada Anda.');
+                set_flash('danger', 'Anda hanya dapat mencatat follow up untuk pelanggan yang ditugaskan kepada Anda.');
                 header('Location: index.php');
                 exit;
             }
@@ -74,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fuSql ? 'Terjadwal' : 'Selesai',
         ]);
 
-        set_flash('success', 'Catatan komunikasi berhasil disimpan.');
+        set_flash('success', 'Aktivitas follow up berhasil disimpan.');
         header('Location: index.php');
         exit;
     }
@@ -112,14 +128,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $stmt = $pdo->prepare('DELETE FROM komunikasi WHERE id = ?');
         $stmt->execute([$id]);
-        set_flash('success', 'Catatan komunikasi dihapus.');
+        set_flash('success', 'Catatan follow up dihapus.');
         header('Location: index.php');
         exit;
     }
 }
 
 // Ambil jadwal follow-up yang akan datang / terjadwal
-$sqlFu = "SELECT k.*, pl.nama_pelanggan, pl.nama_perusahaan, pl.no_whatsapp, l.judul_lead, u.nama AS nama_sales
+$sqlFu = "SELECT k.*, pl.nama_pelanggan, pl.nama_perusahaan, pl.no_whatsapp, pl.alamat, l.judul_lead, u.nama AS nama_sales
           FROM komunikasi k
           INNER JOIN pelanggan pl ON pl.id = k.pelanggan_id
           LEFT JOIN `lead` l ON l.id = k.lead_id
@@ -135,7 +151,7 @@ $stFu = $pdo->prepare($sqlFu);
 $stFu->execute($paramsFu);
 $followupList = $stFu->fetchAll();
 
-// Ambil seluruh riwayat komunikasi
+// Ambil seluruh riwayat follow up
 $jenisFilter = $_GET['jenis'] ?? '';
 if (!in_array($jenisFilter, $jenisList, true)) {
     $jenisFilter = '';
@@ -176,7 +192,7 @@ if ($isAdmin) {
 }
 $salesOpts = $pdo->query("SELECT id, nama FROM users WHERE status = 'aktif' ORDER BY nama ASC")->fetchAll();
 
-$pageTitle = 'Komunikasi & Follow-Up';
+$pageTitle = 'Follow Up';
 $activeMenu = 'komunikasi';
 include __DIR__ . '/../includes/header.php';
 ?>
@@ -185,29 +201,29 @@ include __DIR__ . '/../includes/header.php';
 <div class="crm-card mb-4">
   <div class="crm-card-header">
     <div>
-      <h2 class="crm-card-title"><i class="bi bi-calendar2-event text-warning me-2"></i>Jadwal Follow-Up Akan Datang</h2>
-      <small class="text-muted">Daftar agenda tindak lanjut pelanggan yang masih terjadwal</small>
+      <h2 class="crm-card-title"><i class="bi bi-calendar2-event text-warning me-2"></i>Jadwal Follow Up Akan Datang</h2>
+      <small class="text-muted">Agenda tindak lanjut pelanggan (komunikasi, pembuatan/pengiriman produk sample, maupun kunjungan)</small>
     </div>
-    <button type="button" class="btn btn-primary rounded-3" data-bs-toggle="modal" data-bs-target="#modalTambahKomunikasi">
-      <i class="bi bi-plus-lg me-1"></i> Catat Komunikasi
+    <button type="button" class="btn btn-primary rounded-3" data-bs-toggle="modal" data-bs-target="#modalTambahFollowup">
+      <i class="bi bi-plus-lg me-1"></i> Catat Follow Up
     </button>
   </div>
   <div class="table-responsive">
     <table class="table table-crm">
       <thead>
         <tr>
-          <th>Jadwal Follow-Up</th>
+          <th>Jadwal Follow Up</th>
           <th>Pelanggan</th>
           <th>Lead Terkait</th>
-          <th>Kanal</th>
-          <th>Catatan</th>
+          <th>Jenis Follow Up</th>
+          <th>Detail Aktivitas</th>
           <th>Sales</th>
           <th class="text-end">Aksi</th>
         </tr>
       </thead>
       <tbody>
         <?php if (empty($followupList)): ?>
-          <tr><td colspan="7" class="text-center text-muted py-4">Tidak ada jadwal follow-up yang tertunda.</td></tr>
+          <tr><td colspan="7" class="text-center text-muted py-4">Tidak ada jadwal follow up yang tertunda.</td></tr>
         <?php else: ?>
           <?php foreach ($followupList as $fu): ?>
             <tr>
@@ -221,7 +237,7 @@ include __DIR__ . '/../includes/header.php';
                 <small class="text-muted"><?= e($fu['nama_pelanggan']) ?> &middot; <?= e($fu['no_whatsapp']) ?></small>
               </td>
               <td class="small"><?= e($fu['judul_lead'] ?: '-') ?></td>
-              <td><span class="badge-soft badge-soft-info"><?= e($fu['jenis_komunikasi']) ?></span></td>
+              <td><span class="badge-soft <?= e(followup_badge_class($fu['jenis_komunikasi'])) ?>"><?= e($fu['jenis_komunikasi']) ?></span></td>
               <td class="small"><?= e($fu['catatan']) ?></td>
               <td class="small"><?= e($fu['nama_sales']) ?></td>
               <td class="text-end text-nowrap">
@@ -242,19 +258,26 @@ include __DIR__ . '/../includes/header.php';
   </div>
 </div>
 
-<!-- Riwayat Komunikasi -->
+<!-- Riwayat Follow Up -->
 <div class="crm-card">
   <div class="crm-card-header">
     <div>
-      <h2 class="crm-card-title"><i class="bi bi-chat-left-text text-primary me-2"></i>Riwayat Komunikasi Pelanggan</h2>
-      <small class="text-muted">Log interaksi WhatsApp, telepon, email, dan pertemuan langsung</small>
+      <h2 class="crm-card-title"><i class="bi bi-clipboard2-check text-primary me-2"></i>Riwayat Follow Up Pelanggan</h2>
+      <small class="text-muted">Catatan tindak lanjut komunikasi maupun non-komunikasi (pembuatan &amp; pengiriman sample ke calon pelanggan)</small>
     </div>
     <form method="GET" action="index.php" class="d-flex gap-2">
       <select name="jenis" class="form-select form-select-sm" onchange="this.form.submit()">
-        <option value="">Semua Kanal</option>
-        <?php foreach ($jenisList as $jn): ?>
-          <option value="<?= e($jn) ?>" <?= $jenisFilter === $jn ? 'selected' : '' ?>><?= e($jn) ?></option>
-        <?php endforeach; ?>
+        <option value="">Semua Jenis Follow Up</option>
+        <optgroup label="Komunikasi">
+          <?php foreach ($jenisKomunikasiGroup as $jn): ?>
+            <option value="<?= e($jn) ?>" <?= $jenisFilter === $jn ? 'selected' : '' ?>><?= e($jn) ?></option>
+          <?php endforeach; ?>
+        </optgroup>
+        <optgroup label="Non-Komunikasi (Sample &amp; Lapangan)">
+          <?php foreach ($jenisTindakLanjutGroup as $jn): ?>
+            <option value="<?= e($jn) ?>" <?= $jenisFilter === $jn ? 'selected' : '' ?>><?= e($jn) ?></option>
+          <?php endforeach; ?>
+        </optgroup>
       </select>
     </form>
   </div>
@@ -264,16 +287,16 @@ include __DIR__ . '/../includes/header.php';
         <tr>
           <th>Tanggal</th>
           <th>Pelanggan &amp; Lead</th>
-          <th>Jenis</th>
-          <th>Catatan &amp; Hasil</th>
-          <th>Follow-Up</th>
+          <th>Jenis Follow Up</th>
+          <th>Detail Aktivitas &amp; Hasil</th>
+          <th>Follow Up Berikutnya</th>
           <th>Sales</th>
           <th class="text-end">Aksi</th>
         </tr>
       </thead>
       <tbody>
         <?php if (empty($komunikasiList)): ?>
-          <tr><td colspan="7" class="text-center text-muted py-4">Belum ada catatan komunikasi.</td></tr>
+          <tr><td colspan="7" class="text-center text-muted py-4">Belum ada catatan follow up.</td></tr>
         <?php else: ?>
           <?php foreach ($komunikasiList as $k): ?>
             <tr>
@@ -282,7 +305,7 @@ include __DIR__ . '/../includes/header.php';
                 <div class="fw-semibold"><?= e($k['nama_perusahaan']) ?></div>
                 <small class="text-muted"><?= e($k['judul_lead'] ?: 'Umum') ?></small>
               </td>
-              <td><span class="badge-soft badge-soft-info"><?= e($k['jenis_komunikasi']) ?></span></td>
+              <td><span class="badge-soft <?= e(followup_badge_class($k['jenis_komunikasi'])) ?>"><?= e($k['jenis_komunikasi']) ?></span></td>
               <td>
                 <div class="small"><?= e($k['catatan']) ?></div>
                 <div class="small text-primary fw-medium mt-1">Hasil: <?= e($k['hasil']) ?></div>
@@ -298,7 +321,7 @@ include __DIR__ . '/../includes/header.php';
               <td class="small"><?= e($k['nama_sales']) ?></td>
               <td class="text-end">
                 <form method="POST" action="index.php" class="d-inline"
-                      onsubmit="return confirm('Hapus catatan komunikasi ini?');">
+                      onsubmit="return confirm('Hapus catatan follow up ini?');">
                   <?= csrf_field() ?>
                   <input type="hidden" name="action" value="delete">
                   <input type="hidden" name="id" value="<?= (int) $k['id'] ?>">
@@ -315,14 +338,14 @@ include __DIR__ . '/../includes/header.php';
   </div>
 </div>
 
-<!-- Modal Catat Komunikasi -->
-<div class="modal fade" id="modalTambahKomunikasi" tabindex="-1" aria-hidden="true">
+<!-- Modal Catat Follow Up -->
+<div class="modal fade" id="modalTambahFollowup" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <form method="POST" action="index.php" class="modal-content border-0 shadow rounded-4">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="create">
       <div class="modal-header border-bottom">
-        <h5 class="modal-title fw-semibold">Catat Komunikasi &amp; Jadwal Follow-Up</h5>
+        <h5 class="modal-title fw-semibold">Catat Aktivitas &amp; Jadwal Follow Up</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
@@ -348,16 +371,23 @@ include __DIR__ . '/../includes/header.php';
             </select>
           </div>
           <div class="col-md-6">
-            <label class="form-label fw-medium">Tanggal Komunikasi <span class="text-danger">*</span></label>
+            <label class="form-label fw-medium">Tanggal Aktivitas <span class="text-danger">*</span></label>
             <input type="datetime-local" name="tanggal_komunikasi" class="form-control"
                    value="<?= e(date('Y-m-d\TH:i')) ?>" required>
           </div>
           <div class="col-md-6">
-            <label class="form-label fw-medium">Jenis Komunikasi <span class="text-danger">*</span></label>
+            <label class="form-label fw-medium">Jenis Follow Up <span class="text-danger">*</span></label>
             <select name="jenis_komunikasi" class="form-select" required>
-              <?php foreach ($jenisList as $jn): ?>
-                <option value="<?= e($jn) ?>"><?= e($jn) ?></option>
-              <?php endforeach; ?>
+              <optgroup label="Komunikasi">
+                <?php foreach ($jenisKomunikasiGroup as $jn): ?>
+                  <option value="<?= e($jn) ?>"><?= e($jn) ?></option>
+                <?php endforeach; ?>
+              </optgroup>
+              <optgroup label="Non-Komunikasi (Sample &amp; Lapangan)">
+                <?php foreach ($jenisTindakLanjutGroup as $jn): ?>
+                  <option value="<?= e($jn) ?>"><?= e($jn) ?></option>
+                <?php endforeach; ?>
+              </optgroup>
             </select>
           </div>
           <?php if ($isAdmin): ?>
@@ -371,22 +401,22 @@ include __DIR__ . '/../includes/header.php';
           </div>
           <?php endif; ?>
           <div class="col-md-6">
-            <label class="form-label fw-medium">Jadwal Follow-Up Berikutnya</label>
+            <label class="form-label fw-medium">Jadwal Follow Up Berikutnya</label>
             <input type="datetime-local" name="jadwal_followup" class="form-control">
           </div>
           <div class="col-12">
-            <label class="form-label fw-medium">Hasil Komunikasi <span class="text-danger">*</span></label>
-            <input type="text" name="hasil" class="form-control" placeholder="Misal: Pelanggan setuju menerima penawaran harga" required>
+            <label class="form-label fw-medium">Hasil Follow Up <span class="text-danger">*</span></label>
+            <input type="text" name="hasil" class="form-control" placeholder="Misal: Sample diterima pelanggan / Pelanggan setuju lanjut penawaran" required>
           </div>
           <div class="col-12">
-            <label class="form-label fw-medium">Catatan Komunikasi <span class="text-danger">*</span></label>
-            <textarea name="catatan" rows="3" class="form-control" required></textarea>
+            <label class="form-label fw-medium">Detail Aktivitas Follow Up <span class="text-danger">*</span></label>
+            <textarea name="catatan" rows="3" class="form-control" placeholder="Misal: Membuat produk contoh (sample) Standing Pouch 500g dan mengirimkannya ke alamat calon pelanggan..." required></textarea>
           </div>
         </div>
       </div>
       <div class="modal-footer border-top">
         <button type="button" class="btn btn-light border rounded-3" data-bs-dismiss="modal">Batal</button>
-        <button type="submit" class="btn btn-primary rounded-3">Simpan Komunikasi</button>
+        <button type="submit" class="btn btn-primary rounded-3">Simpan Follow Up</button>
       </div>
     </form>
   </div>

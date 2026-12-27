@@ -47,7 +47,7 @@ crm-packaging/
 ├── lead/
 │   └── index.php                # Peluang penjualan & Kanban pipeline
 ├── komunikasi/
-│   └── index.php                # Log komunikasi & jadwal follow-up
+│   └── index.php                # Log tindak lanjut (Follow Up) & jadwal pelanggan
 ├── penawaran/
 │   └── index.php                # Quotation multi-produk & konversi pesanan
 ├── pesanan/
@@ -95,7 +95,7 @@ Jika MySQL Anda memakai password atau port berbeda:
 | Role | Email | Password | Hak Akses |
 | :--- | :--- | :--- | :--- |
 | **Admin** | `admin@packcrm.id` | `admin123` | Akses seluruh data, CRUD produk, kelola semua pelanggan, lead, penawaran, pesanan, dan progres produksi |
-| **Sales 1** | `budi@packcrm.id` | `sales123` | Kelola pelanggan ditugaskan, lead, komunikasi, buat penawaran & pesanan miliknya, lihat katalog produk & progres produksi |
+| **Sales 1** | `budi@packcrm.id` | `sales123` | Kelola pelanggan ditugaskan, lead, follow up (komunikasi, sample, kunjungan), buat penawaran & pesanan miliknya, lihat katalog produk & progres produksi |
 | **Sales 2** | `siti@packcrm.id` | `sales123` | Sama seperti Sales 1 dengan cakupan data pelanggan masing-masing |
 
 ---
@@ -107,7 +107,7 @@ Jika MySQL Anda memakai password atau port berbeda:
 | **Anggota 1** | Database (`crm_packaging.sql`), konfigurasi (`config/`), authentication (`auth/`), dan integrasi | `auth` |
 | **Anggota 2** | UI/UX (`assets/`, `includes/`), sidebar, dan Dashboard (`dashboard/`) | `dashboard` |
 | **Anggota 3** | CRUD Pelanggan (`pelanggan/`) dan Produk (`produk/`) | `pelanggan` |
-| **Anggota 4** | Lead & Kanban Pipeline (`lead/`) serta Komunikasi & Follow-up (`komunikasi/`) | `lead` |
+| **Anggota 4** | Lead & Kanban Pipeline (`lead/`) serta Follow Up & Tindak Lanjut Pelanggan (`komunikasi/`) | `lead` |
 | **Anggota 5** | Penawaran (`penawaran/`), Pesanan (`pesanan/`), dan Produksi (`produksi/`) | `pesanan` |
 
 ### Alur Kolaborasi GitHub
