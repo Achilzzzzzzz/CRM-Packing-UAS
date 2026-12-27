@@ -1,10 +1,4 @@
 <?php
-/**
- * Modul Follow Up & Tindak Lanjut Pelanggan PackCRM
- * Anggota 4: Lead, sales pipeline, dan follow up pelanggan
- * Mencakup tindak lanjut komunikasi (WhatsApp, Telepon, Email, Pertemuan Langsung)
- * maupun non-komunikasi (Pembuatan Sample, Pengiriman Sample, Kunjungan Lokasi).
- */
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/app.php';
